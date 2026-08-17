@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>New Tab</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="app">
+
+    <!-- Header -->
+    <header class="header">
+
+      <div class="time-section">
+        <h1 id="clock">00:00</h1>
+
+        <div class="date-row">
+          <span id="date"></span>
+          <span class="separator">·</span>
+          <span id="greeting"></span>
+        </div>
+      </div>
+
+    </header>
+
+
+    <!-- Search -->
+    <section class="search-section">
+
+      <form id="searchForm" class="search-box">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search the web..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+
+        <kbd>Enter</kbd>
+
+      </form>
+
+    </section>
+
+
+    <!-- Today's Goal -->
+    <section class="goal-section">
+
+      <div class="section-heading">
+
+        <div>
+          <p class="section-label">TODAY</p>
+          <h2>Focus on what matters.</h2>
+        </div>
+
+        <button
+          id="editGoalButton"
+          class="icon-button"
+          type="button"
+          aria-label="Edit today's goal"
+        >
+          ✎
+        </button>
+
+      </div>
+
+
+      <div class="goal-card">
+
+        <div class="goal-content">
+
+          <div class="goal-icon">
+            ◎
+          </div>
+
+          <div class="goal-text">
+
+            <p class="goal-title" id="goalTitle">
+              Set your main goal for today
+            </p>
+
+            <div class="progress-container">
+
+              <div class="progress-track">
+                <div
+                  id="progressBar"
+                  class="progress-bar"
+                ></div>
+              </div>
+
+              <span id="progressText">0%</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <button
+          id="focusButton"
+          class="focus-button"
+          type="button"
+        >
+          Start focus
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- Quick Access -->
+    <section class="links-section">
+
+      <p class="section-label">QUICK ACCESS</p>
+
+      <div class="link-grid">
+
+        <a
+          class="link-card"
+          href="https://github.com"
+        >
+          <span class="link-icon">◉</span>
+          <span>GitHub</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://mail.google.com"
+        >
+          <span class="link-icon">✉</span>
+          <span>Gmail</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://drive.google.com"
+        >
+          <span class="link-icon">◆</span>
+          <span>Drive</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://chatgpt.com"
+        >
+          <span class="link-icon">✦</span>
+          <span>ChatGPT</span>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- Development -->
+    <section class="links-section">
+
+      <p class="section-label">DEVELOPMENT</p>
+
+      <div class="link-grid">
+
+        <a
+          class="link-card"
+          href="https://react.dev"
+        >
+          <span class="link-icon">⚛</span>
+          <span>React</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://nextjs.org"
+        >
+          <span class="link-icon">N</span>
+          <span>Next.js</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://nodejs.org"
+        >
+          <span class="link-icon">⬡</span>
+          <span>Node.js</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://www.mongodb.com"
+        >
+          <span class="link-icon">◆</span>
+          <span>MongoDB</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://developer.mozilla.org"
+        >
+          <span class="link-icon">MD</span>
+          <span>MDN</span>
+        </a>
+
+        <a
+          class="link-card"
+          href="https://www.npmjs.com"
+        >
+          <span class="link-icon">npm</span>
+          <span>npm</span>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- Focus overlay -->
+    <div
+      id="focusOverlay"
+      class="focus-overlay hidden"
+    >
+
+      <div class="focus-panel">
+
+        <p class="section-label">FOCUS SESSION</p>
+
+        <div
+          id="timer"
+          class="timer"
+        >
+          25:00
+        </div>
+
+        <p id="focusGoal">
+          Focus on your goal.
+        </p>
+
+        <div class="focus-actions">
+
+          <button
+            id="pauseButton"
+            class="secondary-button"
+            type="button"
+          >
+            Pause
+          </button>
+
+          <button
+            id="stopButton"
+            class="danger-button"
+            type="button"
+          >
+            Stop
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Goal modal -->
+    <div
+      id="goalModal"
+      class="modal hidden"
+    >
+
+      <div class="modal-card">
+
+        <div class="modal-header">
+
+          <div>
+            <p class="section-label">TODAY</p>
+            <h2>Your main goal</h2>
+          </div>
+
+          <button
+            id="closeGoalButton"
+            class="icon-button"
+            type="button"
+          >
+            ×
+          </button>
+
+        </div>
+
+        <input
+          id="goalInput"
+          class="goal-input"
+          type="text"
+          maxlength="100"
+          placeholder="What do you want to finish today?"
+        >
+
+        <div class="modal-actions">
+
+          <button
+            id="cancelGoalButton"
+            class="secondary-button"
+            type="button"
+          >
+            Cancel
+          </button>
+
+          <button
+            id="saveGoalButton"
+            class="primary-button"
+            type="button"
+          >
+            Save goal
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
