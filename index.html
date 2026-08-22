@@ -3,38 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>New Tab</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
+  <!-- Wallpaper GPU Background Layer -->
+  <div id="bgImageLayer" class="bg-image-layer"></div>
+  <!-- Wallpaper Tint Overlay -->
+  <div id="bgOverlay" class="bg-overlay"></div>
+
+  <!-- Top Minimal Header Bar -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <button id="cmdPaletteBtn" class="cmd-trigger-btn" type="button" onclick="window.openCommandPalette && window.openCommandPalette()">
+        <span class="cmd-icon">🔍</span>
+        <span class="cmd-text">Search commands & links</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <button id="openSettingsBtn" class="icon-button settings-trigger-btn" type="button" aria-label="Customize New Tab">
+        <span>⚙</span>
+        <span class="btn-label">Customize</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
   <main class="app">
 
-    <!-- Header -->
+    <!-- Time / Header -->
     <header class="header">
-
       <div class="time-section">
-        <h1 id="clock">00:00</h1>
-
+        <h1 id="clock" class="clock-size-md">00:00</h1>
         <div class="date-row">
           <span id="date"></span>
           <span class="separator">·</span>
           <span id="greeting"></span>
         </div>
       </div>
-
     </header>
 
-
-    <!-- Search -->
+    <!-- Search Section -->
     <section class="search-section">
-
       <form id="searchForm" class="search-box">
-
-        <span class="search-icon">⌕</span>
+        <div class="engine-picker-wrapper">
+          <button id="enginePickerBtn" type="button" class="engine-picker-btn" title="Choose Search Engine">
+            <span id="currentEngineIcon">⌕</span>
+          </button>
+          <div id="engineDropdown" class="engine-dropdown hidden">
+            <button type="button" class="engine-option" data-engine="google"><span>⌕</span> Google</button>
+            <button type="button" class="engine-option" data-engine="duckduckgo"><span>🦆</span> DuckDuckGo</button>
+            <button type="button" class="engine-option" data-engine="brave"><span>🦁</span> Brave</button>
+            <button type="button" class="engine-option" data-engine="bing"><span>🔍</span> Bing</button>
+            <button type="button" class="engine-option" data-engine="youtube"><span>▶</span> YouTube</button>
+            <button type="button" class="engine-option" data-engine="chatgpt"><span>✦</span> ChatGPT</button>
+            <div class="engine-separator"></div>
+            <button type="button" class="engine-option" data-engine="custom"><span>⚙</span> Custom Engine</button>
+          </div>
+        </div>
 
         <input
           id="searchInput"
@@ -44,290 +73,247 @@
           spellcheck="false"
         >
 
-        <kbd>Enter</kbd>
-
+        <kbd>/</kbd>
       </form>
 
+      <div id="customEngineRow" class="custom-engine-row" style="display: none;">
+        <input id="customEngineUrlInput" type="text" class="goal-input flex-1" placeholder="https://search.example.com/?q=%s (use %s for query)" autocomplete="off">
+        <button id="applyCustomEngineBtn" type="button" class="secondary-button">Save</button>
+      </div>
     </section>
 
-
-    <!-- Today's Goal -->
-    <section class="goal-section">
-
-      <div class="section-heading">
-
-        <div>
-          <p class="section-label">TODAY</p>
-          <h2>Focus on what matters.</h2>
-        </div>
-
-        <button
-          id="editGoalButton"
-          class="icon-button"
-          type="button"
-          aria-label="Edit today's goal"
-        >
-          ✎
-        </button>
-
-      </div>
-
-
-      <div class="goal-card">
-
-        <div class="goal-content">
-
-          <div class="goal-icon">
-            ◎
-          </div>
-
-          <div class="goal-text">
-
-            <p class="goal-title" id="goalTitle">
-              Set your main goal for today
-            </p>
-
-            <div class="progress-container">
-
-              <div class="progress-track">
-                <div
-                  id="progressBar"
-                  class="progress-bar"
-                ></div>
-              </div>
-
-              <span id="progressText">0%</span>
-
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <button
-          id="focusButton"
-          class="focus-button"
-          type="button"
-        >
-          Start focus
-        </button>
-
-      </div>
-
-    </section>
-
-
-    <!-- Quick Access -->
-    <section class="links-section">
-
-      <p class="section-label">QUICK ACCESS</p>
-
-      <div class="link-grid">
-
-        <a
-          class="link-card"
-          href="https://github.com"
-        >
-          <span class="link-icon">◉</span>
-          <span>GitHub</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://mail.google.com"
-        >
-          <span class="link-icon">✉</span>
-          <span>Gmail</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://drive.google.com"
-        >
-          <span class="link-icon">◆</span>
-          <span>Drive</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://chatgpt.com"
-        >
-          <span class="link-icon">✦</span>
-          <span>ChatGPT</span>
-        </a>
-
-      </div>
-
-    </section>
-
-
-    <!-- Development -->
-    <section class="links-section">
-
-      <p class="section-label">DEVELOPMENT</p>
-
-      <div class="link-grid">
-
-        <a
-          class="link-card"
-          href="https://react.dev"
-        >
-          <span class="link-icon">⚛</span>
-          <span>React</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://nextjs.org"
-        >
-          <span class="link-icon">N</span>
-          <span>Next.js</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://nodejs.org"
-        >
-          <span class="link-icon">⬡</span>
-          <span>Node.js</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://www.mongodb.com"
-        >
-          <span class="link-icon">◆</span>
-          <span>MongoDB</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://developer.mozilla.org"
-        >
-          <span class="link-icon">MD</span>
-          <span>MDN</span>
-        </a>
-
-        <a
-          class="link-card"
-          href="https://www.npmjs.com"
-        >
-          <span class="link-icon">npm</span>
-          <span>npm</span>
-        </a>
-
-      </div>
-
-    </section>
-
-
-    <!-- Focus overlay -->
-    <div
-      id="focusOverlay"
-      class="focus-overlay hidden"
-    >
-
-      <div class="focus-panel">
-
-        <p class="section-label">FOCUS SESSION</p>
-
-        <div
-          id="timer"
-          class="timer"
-        >
-          25:00
-        </div>
-
-        <p id="focusGoal">
-          Focus on your goal.
-        </p>
-
-        <div class="focus-actions">
-
-          <button
-            id="pauseButton"
-            class="secondary-button"
-            type="button"
-          >
-            Pause
-          </button>
-
-          <button
-            id="stopButton"
-            class="danger-button"
-            type="button"
-          >
-            Stop
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
-
-
-    <!-- Goal modal -->
-    <div
-      id="goalModal"
-      class="modal hidden"
-    >
-
-      <div class="modal-card">
-
-        <div class="modal-header">
-
-          <div>
-            <p class="section-label">TODAY</p>
-            <h2>Your main goal</h2>
-          </div>
-
-          <button
-            id="closeGoalButton"
-            class="icon-button"
-            type="button"
-          >
-            ×
-          </button>
-
-        </div>
-
-        <input
-          id="goalInput"
-          class="goal-input"
-          type="text"
-          maxlength="100"
-          placeholder="What do you want to finish today?"
-        >
-
-        <div class="modal-actions">
-
-          <button
-            id="cancelGoalButton"
-            class="secondary-button"
-            type="button"
-          >
-            Cancel
-          </button>
-
-          <button
-            id="saveGoalButton"
-            class="primary-button"
-            type="button"
-          >
-            Save goal
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
+    <!-- Dynamic Workspace Folders Container -->
+    <section id="workspaceContainer" class="workspace-section"></section>
 
   </main>
 
-  <script src="script.js"></script>
+  <!-- Add / Edit Shortcut Modal -->
+  <div id="shortcutModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-label">SHORTCUT</p>
+          <h2 id="shortcutModalTitle">Add New Shortcut</h2>
+        </div>
+        <button id="closeShortcutModal" class="icon-button" type="button">×</button>
+      </div>
 
+      <div class="modal-body">
+        <label class="input-group">
+          <span class="label-text">Website URL</span>
+          <input id="scUrlInput" class="goal-input" type="text" placeholder="https://github.com" autocomplete="off">
+        </label>
+
+        <label class="input-group">
+          <span class="label-text">Display Title</span>
+          <input id="scTitleInput" class="goal-input" type="text" placeholder="GitHub" autocomplete="off">
+        </label>
+
+        <div class="modal-row">
+          <label class="input-group flex-1">
+            <span class="label-text">Folder</span>
+            <select id="scFolderSelect" class="goal-input select-input"></select>
+          </label>
+
+          <label class="input-group flex-1">
+            <span class="label-text">Icon Style</span>
+            <select id="scIconTypeSelect" class="goal-input select-input">
+              <option value="favicon">Favicon (Auto)</option>
+              <option value="emoji">Emoji Icon</option>
+              <option value="custom-url">Image URL</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="input-group">
+          <span class="label-text">Custom Icon Value</span>
+          <input id="scIconValueInput" class="goal-input" type="text" placeholder="Emoji or Image URL" style="display: none;">
+        </label>
+
+        <div class="shortcut-preview-box">
+          <span class="preview-label">Preview:</span>
+          <div class="preview-shortcut-chip">
+            <span id="scPreviewIcon" class="preview-icon">🔗</span>
+            <span>Shortcut Preview</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="cancelShortcutModal" class="secondary-button" type="button">Cancel</button>
+        <button id="saveShortcutModal" class="primary-button" type="button">Save Shortcut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="commandPalette" class="modal hidden">
+    <div class="cmd-palette-card">
+      <div class="cmd-search-bar">
+        <span class="cmd-icon">🔍</span>
+        <input id="cmdInput" type="text" placeholder="Type a command or search shortcuts..." autocomplete="off" spellcheck="false">
+        <kbd>ESC</kbd>
+      </div>
+
+      <div id="cmdResults" class="cmd-results-list"></div>
+
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Select</span>
+        <span><kbd>ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Customization Drawer -->
+  <div id="settingsDrawer" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <p class="section-label">CUSTOMIZATION</p>
+          <h2>Workspace Settings</h2>
+        </div>
+        <button id="closeSettingsBtn" class="icon-button" type="button">×</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab-btn active" data-tab="appearance">Appearance</button>
+        <button type="button" class="settings-tab-btn" data-tab="wallpaper">Wallpaper</button>
+        <button type="button" class="settings-tab-btn" data-tab="clock">Clock & Sections</button>
+        <button type="button" class="settings-tab-btn" data-tab="backup">Backup & Data</button>
+      </div>
+
+      <div class="drawer-content">
+
+        <!-- Tab: Appearance -->
+        <div id="tab-appearance" class="settings-tab-content">
+          <div class="setting-item">
+            <div class="setting-info">
+              <label class="setting-title">Accent Color</label>
+              <p class="setting-desc">Choose highlight tint color for buttons & active tabs.</p>
+            </div>
+            <input id="accentColorPicker" type="color" class="color-picker-input">
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label class="setting-title">Glass Blur</label>
+              <p class="setting-desc">Adjust backdrop blur intensity.</p>
+            </div>
+            <div class="slider-wrapper">
+              <input id="glassBlurSlider" type="range" min="0" max="30" step="1">
+              <span id="glassBlurVal" class="slider-val">14px</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label class="setting-title">Glass Transparency</label>
+              <p class="setting-desc">Card background opacity level.</p>
+            </div>
+            <div class="slider-wrapper">
+              <input id="glassOpacitySlider" type="range" min="10" max="80" step="2">
+              <span id="glassOpacityVal" class="slider-val">28%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Wallpaper -->
+        <div id="tab-wallpaper" class="settings-tab-content hidden">
+          <div class="setting-section-title">PRESET WALLPAPERS</div>
+          <div id="wallpaperPresetsGrid" class="wallpaper-preset-grid"></div>
+
+          <div class="setting-section-title mt-20">CUSTOM IMAGE URL</div>
+          <div class="input-row">
+            <input id="customWpUrlInput" type="text" class="goal-input flex-1" placeholder="https://example.com/wallpaper.jpg">
+            <button id="applyCustomWpBtn" type="button" class="secondary-button">Apply</button>
+          </div>
+
+          <div class="setting-section-title mt-20">UPLOAD LOCAL IMAGE</div>
+          <input id="wpFileUpload" type="file" accept="image/*" class="file-input">
+
+          <div class="setting-item mt-20">
+            <div class="setting-info">
+              <label class="setting-title">Dark Tint Overlay</label>
+              <p class="setting-desc">Ensures text readability over any bright background.</p>
+            </div>
+            <div class="slider-wrapper">
+              <input id="wpOverlaySlider" type="range" min="0" max="90" step="5">
+              <span id="wpOverlayVal" class="slider-val">35%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Clock & Visibility -->
+        <div id="tab-clock" class="settings-tab-content hidden">
+          <div class="setting-section-title">CLOCK FORMAT</div>
+          <label class="toggle-setting">
+            <span>24-Hour Format</span>
+            <input id="format24hCheck" type="checkbox">
+          </label>
+          <label class="toggle-setting">
+            <span>Show Seconds</span>
+            <input id="showSecondsCheck" type="checkbox">
+          </label>
+          <label class="toggle-setting">
+            <span>Show Date Row</span>
+            <input id="showDateCheck" type="checkbox">
+          </label>
+          <label class="toggle-setting">
+            <span>Show Greeting</span>
+            <input id="showGreetingCheck" type="checkbox">
+          </label>
+
+          <div class="setting-section-title mt-20">VISIBLE SECTIONS</div>
+          <label class="toggle-setting">
+            <span>Show Clock Section</span>
+            <input id="visClock" type="checkbox">
+          </label>
+          <label class="toggle-setting">
+            <span>Show Search Bar</span>
+            <input id="visSearch" type="checkbox">
+          </label>
+
+          <label class="toggle-setting">
+            <span>Show Favorites & Folders</span>
+            <input id="visFavorites" type="checkbox">
+          </label>
+        </div>
+
+        <!-- Tab: Backup & Data -->
+        <div id="tab-backup" class="settings-tab-content hidden">
+          <div class="setting-item">
+            <div class="setting-info">
+              <label class="setting-title">Export Workspace Backup</label>
+              <p class="setting-desc">Save your folders, shortcuts, and settings to a JSON file.</p>
+            </div>
+            <button id="exportDataBtn" type="button" class="primary-button">Export JSON</button>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label class="setting-title">Import Workspace Backup</label>
+              <p class="setting-desc">Restore your configuration from a JSON backup.</p>
+            </div>
+            <label class="secondary-button file-button-label">
+              <span>Choose File</span>
+              <input id="importFileInput" type="file" accept=".json" class="hidden-file-input">
+            </label>
+          </div>
+
+          <div class="setting-item border-danger">
+            <div class="setting-info">
+              <label class="setting-title text-danger">Reset All Settings</label>
+              <p class="setting-desc">Revert shortcuts and settings to initial default setup.</p>
+            </div>
+            <button id="resetDefaultsBtn" type="button" class="danger-button">Reset Defaults</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
