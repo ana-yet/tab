@@ -1,4 +1,5 @@
 import { store } from '../state.js';
+import { confirmDialog, promptDialog, showToast } from '../utils/ui.js';
 
 let activeMenu = null;
 
@@ -65,7 +66,18 @@ export function showShortcutContextMenu(e, shortcutId) {
       label: 'Delete',
       icon: '🗑',
       danger: true,
-      action: () => { store.deleteShortcut(shortcutId); }
+      action: async () => {
+        const confirmed = await confirmDialog({
+          title: 'Delete Shortcut?',
+          message: `"${targetShortcut.title}" will be removed.`,
+          confirmLabel: 'Delete',
+          danger: true
+        });
+        if (confirmed) {
+          store.deleteShortcut(shortcutId);
+          showToast('Shortcut deleted');
+        }
+      }
     }
   ];
 
@@ -80,7 +92,13 @@ export function showShortcutContextMenu(e, shortcutId) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `context-menu-item ${item.danger ? 'danger' : ''}`;
-    btn.innerHTML = `<span class="context-item-icon">${item.icon}</span><span>${item.label}</span>`;
+    // DOM APIs (not innerHTML): labels may contain user data (folder names)
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'context-item-icon';
+    iconSpan.textContent = item.icon;
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = item.label;
+    btn.append(iconSpan, labelSpan);
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       closeContextMenu();
@@ -115,10 +133,15 @@ export function showFolderContextMenu(e, folderId) {
     {
       label: 'Rename folder',
       icon: '✎',
-      action: () => {
-        const newName = prompt('Enter new folder name:', folder.name);
-        if (newName && newName.trim()) {
-          store.updateFolder(folderId, { name: newName.trim() });
+      action: async () => {
+        const newName = await promptDialog({
+          title: 'Rename Folder',
+          initialValue: folder.name,
+          confirmLabel: 'Rename'
+        });
+        if (newName) {
+          store.updateFolder(folderId, { name: newName });
+          showToast(`Folder renamed to "${newName}"`);
         }
       }
     },
@@ -127,9 +150,16 @@ export function showFolderContextMenu(e, folderId) {
       label: 'Delete folder',
       icon: '🗑',
       danger: true,
-      action: () => {
-        if (confirm(`Delete folder "${folder.name}" and all its shortcuts?`)) {
+      action: async () => {
+        const confirmed = await confirmDialog({
+          title: 'Delete Folder?',
+          message: `"${folder.name}" and its ${folder.shortcuts.length} shortcut${folder.shortcuts.length === 1 ? '' : 's'} will be permanently removed.`,
+          confirmLabel: 'Delete',
+          danger: true
+        });
+        if (confirmed) {
           store.deleteFolder(folderId);
+          showToast('Folder deleted');
         }
       }
     }

@@ -3,6 +3,9 @@
  */
 
 const STORAGE_KEY = 'newtab_workspace_v2';
+// Uploaded wallpaper data URLs can be multi-MB. They live under their own key
+// so routine state saves never re-serialize the image payload.
+const WALLPAPER_DATA_KEY = 'newtab_wallpaper_data';
 
 export const DEFAULT_STATE = {
   version: 2,
@@ -139,9 +142,14 @@ class StorageAdapter {
     try {
       if (this.isChromeStorageAvailable()) {
         return new Promise((resolve) => {
-          chrome.storage.local.get([STORAGE_KEY], (result) => {
+          chrome.storage.local.get([STORAGE_KEY, WALLPAPER_DATA_KEY], (result) => {
             if (result && result[STORAGE_KEY]) {
-              resolve(this.mergeWithDefaults(result[STORAGE_KEY]));
+              const merged = this.mergeWithDefaults(result[STORAGE_KEY]);
+              // Restore uploaded wallpaper from its dedicated key
+              if (result[WALLPAPER_DATA_KEY] && merged.settings.wallpaper.mode === 'upload') {
+                merged.settings.wallpaper.dataUrl = result[WALLPAPER_DATA_KEY];
+              }
+              resolve(merged);
             } else {
               resolve(JSON.parse(JSON.stringify(DEFAULT_STATE)));
             }
@@ -150,7 +158,12 @@ class StorageAdapter {
       } else {
         const item = localStorage.getItem(STORAGE_KEY);
         if (item) {
-          return this.mergeWithDefaults(JSON.parse(item));
+          const merged = this.mergeWithDefaults(JSON.parse(item));
+          if (merged.settings.wallpaper.mode === 'upload') {
+            const dataUrl = localStorage.getItem(WALLPAPER_DATA_KEY);
+            if (dataUrl) merged.settings.wallpaper.dataUrl = dataUrl;
+          }
+          return merged;
         }
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
@@ -162,14 +175,39 @@ class StorageAdapter {
 
   static async saveState(state) {
     try {
+      // Persist the wallpaper payload separately so it is only written when
+      // the user actually uploads a new image.
+      let wallpaperData;
+      if (
+        state.settings &&
+        state.settings.wallpaper &&
+        state.settings.wallpaper.mode === 'upload' &&
+        state.settings.wallpaper.dataUrl
+      ) {
+        wallpaperData = state.settings.wallpaper.dataUrl;
+      }
+      // Strip the heavy payload from the main state snapshot
+      const leanState = wallpaperData
+        ? {
+            ...state,
+            settings: {
+              ...state.settings,
+              wallpaper: { ...state.settings.wallpaper, dataUrl: '' }
+            }
+          }
+        : state;
+
       if (this.isChromeStorageAvailable()) {
         return new Promise((resolve) => {
-          chrome.storage.local.set({ [STORAGE_KEY]: state }, () => {
+          const payload = { [STORAGE_KEY]: leanState };
+          if (wallpaperData) payload[WALLPAPER_DATA_KEY] = wallpaperData;
+          chrome.storage.local.set(payload, () => {
             resolve(true);
           });
         });
       } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(leanState));
+        if (wallpaperData) localStorage.setItem(WALLPAPER_DATA_KEY, wallpaperData);
         return true;
       }
     } catch (err) {

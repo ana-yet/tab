@@ -1,6 +1,7 @@
 import { store } from '../state.js';
 import { PRESET_WALLPAPERS } from './wallpaper.js';
 import { exportStateToFile, validateImportedJSON } from '../utils/export-import.js';
+import { confirmDialog, showToast } from '../utils/ui.js';
 
 export function initSettings() {
   const drawer = document.querySelector('#settingsDrawer');
@@ -25,6 +26,16 @@ export function initSettings() {
 
   if (openBtn) openBtn.addEventListener('click', openDrawer);
   if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+  // Escape closes the drawer — consistent with modals, palette, and dialogs
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) {
+      // Don't fight with confirm/prompt dialogs layered on top of the drawer
+      if (!document.querySelector('.dialog-overlay')) {
+        closeDrawer();
+      }
+    }
+  });
 
   drawer.addEventListener('click', (e) => {
     if (e.target === drawer) closeDrawer();
@@ -142,33 +153,53 @@ export function initSettings() {
     // Import
     const importInput = drawer.querySelector('#importFileInput');
     if (importInput) {
-      importInput.addEventListener('change', (e) => {
+      importInput.addEventListener('change', async (e) => {
         const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (evt) => {
-            try {
-              const parsed = JSON.parse(evt.target.result);
-              validateImportedJSON(parsed);
-              store.importFullState(parsed);
-              alert('Successfully imported settings and workspace backup!');
-              closeDrawer();
-            } catch (err) {
-              alert(`Import failed: ${err.message}`);
-            }
-          };
-          reader.readAsText(file);
-        }
+        importInput.value = ''; // allow re-selecting the same file
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          let parsed;
+          try {
+            parsed = JSON.parse(evt.target.result);
+            validateImportedJSON(parsed);
+          } catch (err) {
+            showToast(`Import failed: ${err.message}`, 'error');
+            return;
+          }
+
+          // Make replacement explicit BEFORE touching any data
+          const confirmed = await confirmDialog({
+            title: 'Import Backup?',
+            message: 'This will REPLACE your current workspaces, shortcuts, and settings with the contents of this backup. This cannot be undone.',
+            confirmLabel: 'Replace My Data',
+            danger: true
+          });
+          if (!confirmed) return;
+
+          store.importFullState(parsed);
+          syncValues();
+          showToast('Backup imported successfully', 'success');
+        };
+        reader.readAsText(file);
       });
     }
 
     // Reset
     const resetBtn = drawer.querySelector('#resetDefaultsBtn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (confirm('Are you sure you want to reset all shortcuts, workspaces, and settings to default?')) {
+      resetBtn.addEventListener('click', async () => {
+        const confirmed = await confirmDialog({
+          title: 'Reset Everything?',
+          message: 'All workspaces, folders, shortcuts, and settings will be restored to their original defaults. This cannot be undone.',
+          confirmLabel: 'Reset to Defaults',
+          danger: true
+        });
+        if (confirmed) {
           store.resetToDefaults();
           syncValues();
+          showToast('Settings reset to defaults');
         }
       });
     }

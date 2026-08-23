@@ -7,6 +7,7 @@ import { initShortcutsModal } from './modules/shortcuts-modal.js';
 import { initContextMenu } from './modules/context-menu.js';
 import { initCommandPalette } from './modules/command-palette.js';
 import { initSettings } from './modules/settings.js';
+import { showKeyboardHelp } from './utils/ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Load persisted store state
@@ -31,7 +32,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       activeEl.isContentEditable
     );
 
-    if (isTyping) {
+    // '?' shows keyboard help (works while typing too, via Shift+/)
+    if (e.key === '?') {
+      e.preventDefault();
+      if (!document.querySelector('.dialog-overlay')) showKeyboardHelp();
+      return;
+    }
+
+    // Don't hijack single-letter hotkeys while typing or when a dialog is open
+    const dialogOpen = !!document.querySelector('.dialog-overlay');
+    if (isTyping || dialogOpen) {
       if (e.key === 'Escape') {
         activeEl.blur();
       }
@@ -68,16 +78,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Handle section visibility
+  // Handle section visibility — only touch the DOM when visibility actually
+  // changes (this subscriber fires on every settings update).
+  let lastClockVisible = null;
+  let lastSearchVisible = null;
   store.subscribe((state) => {
     const clockSec = document.querySelector('.header');
     const searchSec = document.querySelector('.search-section');
 
-    if (clockSec) {
-      clockSec.style.display = state.settings.visibleSections.clock ? 'block' : 'none';
+    const clockVisible = !!state.settings.visibleSections.clock;
+    if (clockSec && clockVisible !== lastClockVisible) {
+      clockSec.style.display = clockVisible ? 'block' : 'none';
+      lastClockVisible = clockVisible;
     }
-    if (searchSec) {
-      searchSec.style.display = state.settings.visibleSections.search ? 'block' : 'none';
+    const searchVisible = !!state.settings.visibleSections.search;
+    if (searchSec && searchVisible !== lastSearchVisible) {
+      searchSec.style.display = searchVisible ? 'block' : 'none';
+      lastSearchVisible = searchVisible;
     }
   }, 'settings');
 });

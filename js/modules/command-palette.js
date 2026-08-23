@@ -92,20 +92,31 @@ export function initCommandPalette() {
     resultsContainer.innerHTML = '';
 
     if (itemsList.length === 0) {
-      resultsContainer.innerHTML = `<div class="cmd-no-results">No matching shortcuts or commands found</div>`;
+      const empty = document.createElement('div');
+      empty.className = 'cmd-no-results';
+      empty.textContent = 'No matching shortcuts or commands found';
+      resultsContainer.appendChild(empty);
       return;
     }
 
     itemsList.forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = `cmd-item ${idx === selectedIndex ? 'selected' : ''}`;
-      row.innerHTML = `
-        <span class="cmd-item-icon">${item.icon}</span>
-        <div class="cmd-item-text">
-          <span class="cmd-item-title">${item.title}</span>
-          <span class="cmd-item-subtitle">${item.subtitle}</span>
-        </div>
-      `;
+      row.setAttribute('role', 'option');
+      // DOM APIs (not innerHTML): titles/subtitles come from user shortcuts
+      const iconEl = document.createElement('span');
+      iconEl.className = 'cmd-item-icon';
+      iconEl.textContent = item.icon;
+      const textEl = document.createElement('div');
+      textEl.className = 'cmd-item-text';
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'cmd-item-title';
+      titleSpan.textContent = item.title;
+      const subSpan = document.createElement('span');
+      subSpan.className = 'cmd-item-subtitle';
+      subSpan.textContent = item.subtitle;
+      textEl.append(titleSpan, subSpan);
+      row.append(iconEl, textEl);
       row.addEventListener('click', () => {
         closePalette();
         item.action();

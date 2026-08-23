@@ -8,6 +8,16 @@ export function initClock() {
   // Cache settings to avoid reading store every second
   let cachedSettings = store.getState().settings.clock;
 
+  // Cache last rendered values: the tick runs every second but the time text,
+  // date and greeting only change once per second / day / hour respectively.
+  // Skipping identical writes avoids pointless style recalculation.
+  let lastTimeText = '';
+  let lastSizeClass = '';
+  let lastDateText = '';
+  let lastGreetingText = '';
+  let lastDateVisible = null;
+  let lastGreetingVisible = null;
+
   function update() {
     const now = new Date();
 
@@ -21,27 +31,54 @@ export function initClock() {
     const hoursStr = String(hours).padStart(2, '0');
 
     if (clockEl) {
-      clockEl.textContent = cachedSettings.showSeconds
+      const timeText = cachedSettings.showSeconds
         ? `${hoursStr}:${minutes}:${seconds}`
         : `${hoursStr}:${minutes}`;
-      clockEl.className = `clock-size-${cachedSettings.size || 'md'}`;
+      const sizeClass = `clock-size-${cachedSettings.size || 'md'}`;
+
+      if (timeText !== lastTimeText) {
+        clockEl.textContent = timeText;
+        lastTimeText = timeText;
+      }
+      if (sizeClass !== lastSizeClass) {
+        clockEl.className = sizeClass;
+        lastSizeClass = sizeClass;
+      }
     }
 
     if (dateEl) {
-      dateEl.style.display = cachedSettings.showDate ? 'inline' : 'none';
-      dateEl.textContent = now.toLocaleDateString([], {
+      const dateVisible = !!cachedSettings.showDate;
+      if (dateVisible !== lastDateVisible) {
+        dateEl.style.display = dateVisible ? 'inline' : 'none';
+        lastDateVisible = dateVisible;
+      }
+      // Date text only rolls over at midnight
+      const dateText = now.toLocaleDateString([], {
         weekday: 'long',
         month: 'long',
         day: 'numeric'
       });
+      if (dateText !== lastDateText) {
+        dateEl.textContent = dateText;
+        lastDateText = dateText;
+      }
     }
 
     if (greetingEl) {
-      greetingEl.style.display = cachedSettings.showGreeting ? 'inline' : 'none';
+      const greetingVisible = !!cachedSettings.showGreeting;
+      if (greetingVisible !== lastGreetingVisible) {
+        greetingEl.style.display = greetingVisible ? 'inline' : 'none';
+        lastGreetingVisible = greetingVisible;
+      }
+      // Greeting only changes a few times per day
       const curHour = now.getHours();
-      if (curHour < 12) greetingEl.textContent = 'Good morning.';
-      else if (curHour < 18) greetingEl.textContent = 'Good afternoon.';
-      else greetingEl.textContent = 'Good evening.';
+      const greetingText =
+        curHour < 12 ? 'Good morning.' :
+        curHour < 18 ? 'Good afternoon.' : 'Good evening.';
+      if (greetingText !== lastGreetingText) {
+        greetingEl.textContent = greetingText;
+        lastGreetingText = greetingText;
+      }
     }
   }
 

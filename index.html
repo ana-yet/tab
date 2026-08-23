@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>New Tab</title>
+  <!-- Startup hints: favicon service is hit by most shortcut cards, and the
+       default wallpaper should begin downloading before CSS/JS parsing. -->
+  <link rel="preconnect" href="https://www.google.com" crossorigin>
+  <link rel="preload" as="image" href="./assets/wallpaper.webp">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,14 +21,14 @@
   <header class="top-nav">
     <div class="nav-left">
       <button id="cmdPaletteBtn" class="cmd-trigger-btn" type="button" onclick="window.openCommandPalette && window.openCommandPalette()">
-        <span class="cmd-icon">🔍</span>
+        <span class="cmd-icon" aria-hidden="true">🔍</span>
         <span class="cmd-text">Search commands & links</span>
         <kbd>Ctrl K</kbd>
       </button>
     </div>
 
     <div class="nav-right">
-      <button id="openSettingsBtn" class="icon-button settings-trigger-btn" type="button" aria-label="Customize New Tab">
+      <button id="openSettingsBtn" class="icon-button settings-trigger-btn" type="button" aria-label="Customize New Tab" aria-haspopup="dialog">
         <span>⚙</span>
         <span class="btn-label">Customize</span>
       </button>
@@ -50,8 +54,8 @@
     <section class="search-section">
       <form id="searchForm" class="search-box">
         <div class="engine-picker-wrapper">
-          <button id="enginePickerBtn" type="button" class="engine-picker-btn" title="Choose Search Engine">
-            <span id="currentEngineIcon">⌕</span>
+          <button id="enginePickerBtn" type="button" class="engine-picker-btn" title="Choose Search Engine" aria-label="Choose search engine" aria-haspopup="true">
+            <span id="currentEngineIcon" aria-hidden="true">⌕</span>
           </button>
           <div id="engineDropdown" class="engine-dropdown hidden">
             <button type="button" class="engine-option" data-engine="google"><span>⌕</span> Google</button>
@@ -88,14 +92,14 @@
   </main>
 
   <!-- Add / Edit Shortcut Modal -->
-  <div id="shortcutModal" class="modal hidden">
+  <div id="shortcutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
     <div class="modal-card">
       <div class="modal-header">
         <div>
           <p class="section-label">SHORTCUT</p>
           <h2 id="shortcutModalTitle">Add New Shortcut</h2>
         </div>
-        <button id="closeShortcutModal" class="icon-button" type="button">×</button>
+        <button id="closeShortcutModal" class="icon-button" type="button" aria-label="Close shortcut dialog">×</button>
       </div>
 
       <div class="modal-body">
@@ -147,15 +151,15 @@
   </div>
 
   <!-- Command Palette Modal -->
-  <div id="commandPalette" class="modal hidden">
+  <div id="commandPalette" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmd-palette-card">
       <div class="cmd-search-bar">
-        <span class="cmd-icon">🔍</span>
-        <input id="cmdInput" type="text" placeholder="Type a command or search shortcuts..." autocomplete="off" spellcheck="false">
+        <span class="cmd-icon" aria-hidden="true">🔍</span>
+        <input id="cmdInput" type="text" role="combobox" aria-expanded="true" aria-controls="cmdResults" aria-label="Search commands and shortcuts" placeholder="Type a command or search shortcuts..." autocomplete="off" spellcheck="false">
         <kbd>ESC</kbd>
       </div>
 
-      <div id="cmdResults" class="cmd-results-list"></div>
+      <div id="cmdResults" class="cmd-results-list" role="listbox"></div>
 
       <div class="cmd-footer">
         <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
@@ -173,7 +177,7 @@
           <p class="section-label">CUSTOMIZATION</p>
           <h2>Workspace Settings</h2>
         </div>
-        <button id="closeSettingsBtn" class="icon-button" type="button">×</button>
+        <button id="closeSettingsBtn" class="icon-button" type="button" aria-label="Close settings">×</button>
       </div>
 
       <div class="settings-tabs">

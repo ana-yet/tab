@@ -1044,6 +1044,185 @@ button, input, select {
 
 .hidden { display: none !important; }
 
+/* =========================================================
+   KEYBOARD FOCUS VISIBILITY
+========================================================= */
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   SHARED DIALOGS (confirm / prompt / help)
+========================================================= */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  animation: overlay-in 0.15s ease;
+}
+
+.dialog-card {
+  width: min(100%, 360px);
+  padding: 22px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: rgba(18, 16, 24, 0.97);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: dialog-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.dialog-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.dialog-message {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.dialog-input {
+  margin-bottom: 4px;
+}
+
+.dialog-error {
+  min-height: 16px;
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: var(--danger-color);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dialog-card.danger .dialog-title {
+  color: var(--danger-color);
+}
+
+.shortcut-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.shortcut-help-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.shortcut-help-row kbd {
+  min-width: 58px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =========================================================
+   TOASTS
+========================================================= */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 9px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: rgba(18, 16, 24, 0.95);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: toast-in 0.2s ease;
+}
+
+.toast.success { border-color: rgba(74, 222, 128, 0.4); }
+.toast.error { border-color: rgba(248, 113, 113, 0.5); color: var(--danger-color); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   ENTRANCE ANIMATIONS (modals / drawer / menus)
+========================================================= */
+.modal:not(.hidden) .modal-card,
+.cmd-palette-card {
+  animation: dialog-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.modal:not(.hidden),
+.drawer-overlay:not(.hidden) {
+  animation: overlay-in 0.15s ease;
+}
+
+.drawer-panel {
+  animation: drawer-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.custom-context-menu {
+  animation: menu-in 0.12s ease;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Respect users who prefer minimal motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 700px) {
   .app { width: 100%; padding-left: 20px; padding-right: 20px; }

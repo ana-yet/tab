@@ -1,4 +1,5 @@
 import { store } from '../state.js';
+import { showToast } from '../utils/ui.js';
 
 const SEARCH_ENGINES = {
   google: { name: 'Google', icon: '⌕', url: 'https://www.google.com/search?q=' },
@@ -72,8 +73,13 @@ export function initSearch() {
   if (applyCustomBtn && customUrlInput) {
     applyCustomBtn.addEventListener('click', () => {
       const url = customUrlInput.value.trim();
-      if (url) {
+      // Only allow http(s) schemes — blocks javascript:/data: URLs that could
+      // be executed via window.location on search
+      if (url && /^https?:\/\//i.test(url)) {
         store.updateSettings({ customSearchUrl: url });
+        showToast('Custom search engine saved');
+      } else {
+        showToast('URL must start with http:// or https://', 'error');
       }
     });
   }

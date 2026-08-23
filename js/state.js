@@ -285,6 +285,19 @@ class StateStore {
 
   // Settings & Customization
   updateSettings(newSettings) {
+    // Shallow no-op guard: slider 'input' events fire continuously while
+    // dragging; skipping identical values avoids cascading notifications,
+    // CSS token writes and debounced storage saves for unchanged state.
+    const current = this.state.settings;
+    const changed = Object.keys(newSettings).some((key) => {
+      const next = newSettings[key];
+      if (typeof next === 'object' && next !== null) {
+        return Object.keys(next).some((k) => current[key][k] !== next[k]);
+      }
+      return current[key] !== next;
+    });
+    if (!changed) return;
+
     this.state.settings = {
       ...this.state.settings,
       ...newSettings,

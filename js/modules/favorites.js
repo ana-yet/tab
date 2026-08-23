@@ -1,6 +1,7 @@
 import { store } from '../state.js';
 import { getFaviconUrl, getDomainLabel, getFallbackEmoji } from '../utils/favicon.js';
 import { showShortcutContextMenu, showFolderContextMenu } from './context-menu.js';
+import { promptDialog, showToast } from '../utils/ui.js';
 
 let draggedType = null;
 let draggedId = null;
@@ -64,7 +65,13 @@ export function initFavorites() {
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = `workspace-tab ${w.id === ws.id ? 'active' : ''}`;
-      tab.innerHTML = `<span class="ws-icon">${w.icon || '✦'}</span><span>${w.name}</span>`;
+      // DOM APIs (not innerHTML): workspace names are user-controlled
+      const wsIcon = document.createElement('span');
+      wsIcon.className = 'ws-icon';
+      wsIcon.textContent = w.icon || '✦';
+      const wsName = document.createElement('span');
+      wsName.textContent = w.name;
+      tab.append(wsIcon, wsName);
       tab.addEventListener('click', () => store.setActiveWorkspace(w.id));
       wsTabs.appendChild(tab);
     });
@@ -74,10 +81,16 @@ export function initFavorites() {
     addWsBtn.className = 'add-workspace-btn';
     addWsBtn.title = 'Create new workspace';
     addWsBtn.innerHTML = '<span>+</span>';
-    addWsBtn.addEventListener('click', () => {
-      const name = prompt('Enter new workspace name:');
-      if (name && name.trim()) {
-        store.addWorkspace(name.trim());
+    addWsBtn.addEventListener('click', async () => {
+      const name = await promptDialog({
+        title: 'New Workspace',
+        message: 'Workspaces let you keep separate sets of folders and shortcuts.',
+        placeholder: 'e.g. Work, Personal',
+        confirmLabel: 'Create'
+      });
+      if (name) {
+        store.addWorkspace(name);
+        showToast(`Workspace "${name}" created`);
       }
     });
     wsTabs.appendChild(addWsBtn);
@@ -98,10 +111,15 @@ export function initFavorites() {
     addFolderBtn.type = 'button';
     addFolderBtn.className = 'add-folder-button';
     addFolderBtn.innerHTML = '<span>+ Add Folder</span>';
-    addFolderBtn.addEventListener('click', () => {
-      const name = prompt('Enter folder name:');
-      if (name && name.trim()) {
-        store.addFolder(name.trim());
+    addFolderBtn.addEventListener('click', async () => {
+      const name = await promptDialog({
+        title: 'New Folder',
+        placeholder: 'e.g. Design Tools',
+        confirmLabel: 'Create'
+      });
+      if (name) {
+        store.addFolder(name);
+        showToast(`Folder "${name}" created`);
       }
     });
     foldersContainer.appendChild(addFolderBtn);
@@ -131,7 +149,8 @@ export function initFavorites() {
 
     folderEl.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (draggedType === 'shortcut') {
+      if (draggedType === 'shortcut' && !folderEl.classList.contains('drag-over-folder')) {
+        // dragover fires continuously; only mutate the class once
         folderEl.classList.add('drag-over-folder');
       }
     });
@@ -154,12 +173,25 @@ export function initFavorites() {
 
     const titleArea = document.createElement('div');
     titleArea.className = 'folder-title-area';
-    titleArea.innerHTML = `
-      <span class="folder-drag-handle">⋮⋮</span>
-      <span class="folder-icon">${folder.icon || '📁'}</span>
-      <h3 class="folder-name">${folder.name}</h3>
-      <span class="folder-count">${folder.shortcuts.length}</span>
-    `;
+    // DOM APIs (not innerHTML): folder names are user-controlled
+    const dragHandle = document.createElement('span');
+    dragHandle.className = 'folder-drag-handle';
+    dragHandle.textContent = '⋮⋮';
+    dragHandle.setAttribute('aria-hidden', 'true');
+
+    const folderIcon = document.createElement('span');
+    folderIcon.className = 'folder-icon';
+    folderIcon.textContent = folder.icon || '📁';
+
+    const folderName = document.createElement('h3');
+    folderName.className = 'folder-name';
+    folderName.textContent = folder.name;
+
+    const folderCount = document.createElement('span');
+    folderCount.className = 'folder-count';
+    folderCount.textContent = folder.shortcuts.length;
+
+    titleArea.append(dragHandle, folderIcon, folderName, folderCount);
 
     const actionsArea = document.createElement('div');
     actionsArea.className = 'folder-actions';
@@ -198,10 +230,16 @@ export function initFavorites() {
     if (folder.shortcuts.length === 0) {
       const emptyState = document.createElement('div');
       emptyState.className = 'empty-folder-state';
-      emptyState.innerHTML = '<span>No shortcuts yet</span><button type="button" class="inline-add-btn">+ Add shortcut</button>';
-      emptyState.querySelector('.inline-add-btn').addEventListener('click', () => {
+      const emptyText = document.createElement('span');
+      emptyText.textContent = 'No shortcuts yet';
+      const inlineAddBtn = document.createElement('button');
+      inlineAddBtn.type = 'button';
+      inlineAddBtn.className = 'inline-add-btn';
+      inlineAddBtn.textContent = '+ Add shortcut';
+      inlineAddBtn.addEventListener('click', () => {
         window.openAddShortcutModal(folder.id);
       });
+      emptyState.append(emptyText, inlineAddBtn);
       grid.appendChild(emptyState);
     } else {
       folder.shortcuts.forEach((sc, scIndex) => {
@@ -285,7 +323,8 @@ export function initFavorites() {
 
     card.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (draggedType === 'shortcut') {
+      if (draggedType === 'shortcut' && !card.classList.contains('drag-target')) {
+        // dragover fires continuously; only mutate the class once
         card.classList.add('drag-target');
       }
     });
