@@ -7,13 +7,16 @@ import { initShortcutsModal } from './modules/shortcuts-modal.js';
 import { initContextMenu } from './modules/context-menu.js';
 import { initCommandPalette } from './modules/command-palette.js';
 import { initSettings } from './modules/settings.js';
-import { showKeyboardHelp } from './utils/ui.js';
+import { showKeyboardHelp, showToast } from './utils/ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Load persisted store state
+  window.addEventListener('newtab:persistence-notice', (event) => {
+    const notice = event.detail || {};
+    showToast(notice.message || 'A local storage error occurred.', notice.type || 'error');
+  });
+
   await store.init();
 
-  // 2. Initialize feature modules
   initWallpaper();
   initClock();
   initSearch();
@@ -23,77 +26,64 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCommandPalette();
   initSettings();
 
-  // 3. Register global keyboard hotkeys
-  document.addEventListener('keydown', (e) => {
-    const activeEl = document.activeElement;
-    const isTyping = activeEl && (
-      activeEl.tagName === 'INPUT' ||
-      activeEl.tagName === 'TEXTAREA' ||
-      activeEl.isContentEditable
+  document.addEventListener('keydown', (event) => {
+    const activeElement = document.activeElement;
+    const isTyping = activeElement && (
+      activeElement.tagName === 'INPUT' ||
+      activeElement.tagName === 'TEXTAREA' ||
+      activeElement.isContentEditable
     );
 
-    // '?' shows keyboard help (works while typing too, via Shift+/)
-    if (e.key === '?') {
-      e.preventDefault();
+    if (event.key === '?') {
+      event.preventDefault();
       if (!document.querySelector('.dialog-overlay')) showKeyboardHelp();
       return;
     }
 
-    // Don't hijack single-letter hotkeys while typing or when a dialog is open
-    const dialogOpen = !!document.querySelector('.dialog-overlay');
+    const dialogOpen = Boolean(document.querySelector('.dialog-overlay'));
     if (isTyping || dialogOpen) {
-      if (e.key === 'Escape') {
-        activeEl.blur();
-      }
+      if (event.key === 'Escape') activeElement.blur();
       return;
     }
 
-    // '/' -> Focus Search
-    if (e.key === '/') {
-      e.preventDefault();
+    if (event.key === '/') {
+      event.preventDefault();
       const searchInput = document.querySelector('#searchInput');
       if (searchInput) searchInput.focus();
     }
 
-    // 'n' or 'N' -> Add Shortcut
-    if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
-      e.preventDefault();
+    if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
       if (window.openAddShortcutModal) window.openAddShortcutModal();
     }
 
-    // 'c' or 'C' -> Open Customization Drawer
-    if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) {
-      e.preventDefault();
+    if (event.key.toLowerCase() === 'c' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
       if (window.openSettingsDrawer) window.openSettingsDrawer();
     }
 
-    // 1-9 -> Quick open shortcut in first folder
-    if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.metaKey) {
-      const idx = parseInt(e.key, 10) - 1;
-      const ws = store.getActiveWorkspace();
-      if (ws && ws.folders[0] && ws.folders[0].shortcuts[idx]) {
-        const sc = ws.folders[0].shortcuts[idx];
-        window.location.href = sc.url;
+    if (event.key >= '1' && event.key <= '9' && !event.ctrlKey && !event.metaKey) {
+      const index = parseInt(event.key, 10) - 1;
+      const workspace = store.getActiveWorkspace();
+      if (workspace && workspace.folders[0] && workspace.folders[0].shortcuts[index]) {
+        window.location.href = workspace.folders[0].shortcuts[index].url;
       }
     }
   });
 
-  // Handle section visibility — only touch the DOM when visibility actually
-  // changes (this subscriber fires on every settings update).
   let lastClockVisible = null;
   let lastSearchVisible = null;
   store.subscribe((state) => {
-    const clockSec = document.querySelector('.header');
-    const searchSec = document.querySelector('.search-section');
-
-    const clockVisible = !!state.settings.visibleSections.clock;
-    if (clockSec && clockVisible !== lastClockVisible) {
-      clockSec.style.display = clockVisible ? 'block' : 'none';
+    const clockSection = document.querySelector('.header');
+    const searchSection = document.querySelector('.search-section');
+    const clockVisible = Boolean(state.settings.visibleSections.clock);
+    if (clockSection && clockVisible !== lastClockVisible) {
+      clockSection.style.display = clockVisible ? 'block' : 'none';
       lastClockVisible = clockVisible;
     }
-    const searchVisible = !!state.settings.visibleSections.search;
-    if (searchSec && searchVisible !== lastSearchVisible) {
-      searchSec.style.display = searchVisible ? 'block' : 'none';
+    const searchVisible = Boolean(state.settings.visibleSections.search);
+    if (searchSection && searchVisible !== lastSearchVisible) {
+      searchSection.style.display = searchVisible ? 'block' : 'none';
       lastSearchVisible = searchVisible;
     }
   }, 'settings');
