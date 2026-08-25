@@ -7,6 +7,7 @@ import { initShortcutsModal } from './modules/shortcuts-modal.js';
 import { initContextMenu } from './modules/context-menu.js';
 import { initCommandPalette } from './modules/command-palette.js';
 import { initSettings } from './modules/settings.js';
+import { initLocalSyncBridge } from './sync/local-sync-bridge.js';
 import { showKeyboardHelp, showToast } from './utils/ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -16,6 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   await store.init();
+  await initLocalSyncBridge(store);
 
   initWallpaper();
   initClock();
